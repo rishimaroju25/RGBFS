@@ -1,4 +1,7 @@
-Prepared for integration into the team’s final report. Section numbering is provisional. Numerical results are taken from the executed clustering and forecasting notebooks; statistical significance was not established by these comparisons.
+
+# Clustering and Volatility Forecasting: Final Results and Interpretation
+
+##### author: Grace
 
 # 1. Clustering Results
 
