@@ -1,32 +1,47 @@
-# Evaluation and Backtesting
+# Model Evaluation, Backtesting, and Robustness Analysis
 
-**Author:** Fatima 
+##### author: Fatima
 
-## 1. Evaluation Objective
+## 1. Evaluation Objectives
 
-The objective of the evaluation was to determine whether combining market indicators, network features, sentiment information, and anomaly detection methods improves the identification and early prediction of U.S. equity market stress compared with traditional financial indicators.
+The objective of the evaluation phase was to determine whether combining traditional financial indicators, network-based features, anomaly detection, and financial sentiment could improve the identification and early prediction of market stress.
 
-The evaluation considered classification performance, robustness, early-warning lead times, false alarms, and volatility forecasting accuracy.
+The evaluation focused on the following research questions:
+
+- Can combined financial indicators outperform a VIX-only baseline?
+- Do network-based anomaly features improve early-warning performance?
+- Can corporate filing sentiment provide additional predictive information?
+- How sensitive are the results to different volatility windows and prediction horizons?
+- Can the system identify market stress before conventional indicators reach their warning thresholds?
+- Do the results remain consistent under more realistic walk-forward evaluation conditions?
+
+Multiple experiments were conducted throughout the project to investigate these questions.
 
 ## 2. Evaluation Metrics
 
-The following metrics were used to evaluate model performance:
+The following metrics were used to evaluate classification and early-warning performance:
 
-- **Accuracy:** Proportion of correctly classified observations.
-- **Precision:** Proportion of predicted stress observations that were actual stress observations.
-- **Recall:** Proportion of actual stress observations correctly identified.
-- **F1-score:** Balance between precision and recall.
-- **ROC-AUC:** Ability to distinguish between stress and non-stress observations.
-- **PR-AUC:** Precision-recall performance, particularly useful for imbalanced datasets.
-- **False Alarm Rate:** Proportion of non-stress observations incorrectly identified as stress.
-- **Lead Time:** Number of days an alert occurs before the beginning of a stress episode.
-- **RMSE:** Measures the magnitude of volatility forecasting errors.
+| Metric | Description |
+|---|---|
+| Accuracy | Proportion of correctly classified observations |
+| Precision | Proportion of predicted stress observations that were actual stress observations |
+| Recall | Proportion of actual stress observations successfully identified |
+| F1-score | Harmonic mean of precision and recall |
+| ROC-AUC | Ability to distinguish stress from non-stress observations |
+| PR-AUC | Precision-recall performance, particularly useful for imbalanced datasets |
+| False alarm rate | Proportion of non-stress observations incorrectly flagged |
+| Lead time | Number of days between an early warning and the defined stress episode onset |
+| False alarms per year | Frequency of false alert events relative to the evaluation period |
 
-Recall, PR-AUC, lead time, and false alarms were particularly important because market stress events are relatively uncommon.
+Market stress events are relatively rare compared with normal market conditions. Therefore, accuracy alone was not considered sufficient to evaluate model performance.
 
-## 3. Initial Model Evaluation
+Particular attention was given to recall, PR-AUC, lead time, and false alarm frequency.
 
-The initial evaluation compared a VIX-only baseline model with a combined model incorporating additional market indicators.
+## 3. Initial Baseline and Combined Model Evaluation
+
+The initial evaluation compared a VIX-only baseline against a combined model incorporating multiple financial indicators.
+
+### Initial Classification Results
 
 | Metric | VIX-only baseline | Combined model |
 |---|---:|---:|
@@ -38,41 +53,55 @@ The initial evaluation compared a VIX-only baseline model with a combined model 
 | PR-AUC | 0.7241 | 0.7506 |
 | False alarm rate | 0.0657 | 0.1125 |
 
-The combined model improved recall from 75.56% to 88.89%, indicating that it identified more stress observations.
+The combined model achieved higher recall, ROC-AUC, and PR-AUC than the VIX-only baseline.
 
-ROC-AUC and PR-AUC also improved. However, precision, accuracy, and F1-score decreased, while the false alarm rate increased.
+Recall increased from approximately 75.56% to 88.89%, indicating that the combined model identified more stress observations.
 
-These results demonstrate a trade-off between detecting more stress observations and generating additional false alarms.
+However, the combined model also produced more false alarms and achieved lower precision, accuracy, and F1-score.
 
-The initial evaluation primarily measured retrospective stress classification rather than genuine advance prediction.
+These results demonstrated an important trade-off between identifying more stress observations and maintaining reliable warning signals.
 
-## 4. Sentiment Feature Evaluation
+The initial experiment primarily evaluated retrospective stress classification rather than strictly prospective early-warning prediction.
 
-An exploratory evaluation examined whether adding FinBERT sentiment features improved market stress classification.
+## 4. Initial Sentiment Feature Evaluation
 
-The original sentiment dataset covered five companies during 2022. After merging sentiment features with market indicators and removing incomplete observations, 172 observations remained.
+The original sentiment dataset covered five major technology companies during 2022.
 
-The dataset was divided chronologically into 137 training observations and 35 testing observations.
+Daily sentiment features were merged with traditional financial indicators to investigate whether corporate filing sentiment could improve classification performance.
 
-Adding sentiment features produced modest improvements in recall and PR-AUC in this experiment. However, the small testing sample and limited company coverage prevent strong conclusions about the predictive value of sentiment.
+The merged dataset contained:
 
-The expanded 50-company sentiment pipeline provides a foundation for broader evaluation, but its numerical results were not available for verification at the time of this write-up.
+| Dataset component | Observations |
+|---|---:|
+| Complete observations | 172 |
+| Training observations | 137 |
+| Testing observations | 35 |
 
-## 5. Robustness Checks
+The initial experiment suggested modest improvements in recall and PR-AUC when sentiment features were included.
 
-Robustness checks were conducted using different realized volatility windows and prediction horizons to examine the sensitivity of model performance.
+However, the small testing dataset, limited company coverage, and concentration within the technology sector prevented strong conclusions regarding general predictive performance.
 
-The volatility windows included:
+This experiment served as a preliminary feasibility assessment before the sentiment pipeline was expanded to 50 companies.
 
-- 10 trading days.
-- 21 trading days.
-- 42 trading days.
+## 5. Robustness Analysis
 
-Stress labels showed approximately 95% agreement across the tested volatility-window definitions.
+Robustness checks were conducted to investigate whether model performance depended heavily on the selected volatility window or prediction horizon.
 
-For the 21-day volatility-window experiment, the following results were obtained:
+### Volatility Window Sensitivity
 
-| Metric | VIX-only model | Combined model |
+Three volatility windows were evaluated:
+
+- 10 trading days
+- 21 trading days
+- 42 trading days
+
+Stress labels showed approximately 95% agreement across the tested window configurations.
+
+The combined model generally achieved higher recall, F1-score, and PR-AUC than the VIX-only baseline across the tested windows.
+
+### Selected Results: 21-Day Volatility Window
+
+| Metric | VIX-only baseline | Combined model |
 |---|---:|---:|
 | Recall | 0.8125 | 0.8906 |
 | F1-score | 0.6209 | 0.6404 |
@@ -80,162 +109,150 @@ For the 21-day volatility-window experiment, the following results were obtained
 | PR-AUC | 0.6953 | 0.7590 |
 | False alarm rate | 0.0846 | 0.0936 |
 
-The combined model generally achieved higher recall, F1-score, and PR-AUC across the tested volatility windows.
+The combined model demonstrated improved classification performance under the 21-day volatility configuration, although the false alarm rate also increased.
 
-Prediction horizons of 1, 5, and 10 trading days were also examined. The combined model generally achieved higher recall and PR-AUC, but longer prediction horizons introduced additional false alarms and reduced F1-score relative to the baseline in some experiments.
+The robustness experiments used threshold-based proxy stress labels rather than the original episode-adjusted stress labels. Consequently, their results should be interpreted separately from the main historical episode evaluation.
 
-These findings suggest that additional market indicators may improve stress classification, although performance depends on the stress definition and prediction horizon.
+### Prediction Horizon Sensitivity
 
-The robustness experiments used threshold-based proxy stress labels rather than the original episode-adjusted labels. Therefore, these results should be interpreted as sensitivity checks rather than directly equivalent evaluations.
+Additional experiments evaluated shifted stress targets at prediction horizons of:
 
-## 6. Anomaly Detection Model Evaluation
+- 1 trading day
+- 5 trading days
+- 10 trading days
 
-Additional experiments evaluated whether network anomaly features improved early-warning classification.
+The combined model generally maintained higher recall and PR-AUC across the tested horizons.
 
-Three model configurations were compared:
+However, at the five-day and ten-day horizons, the combined model achieved lower F1-scores and generated more false alarms than the baseline.
 
-- Baseline model using VIX and volatility.
-- Baseline model with Z-score anomaly features.
-- Baseline model with Z-score and Isolation Forest features.
+These findings suggest that adding financial indicators can improve stress sensitivity without necessarily improving the overall reliability of longer-horizon warnings.
 
-The evaluation included 3,573 test days, of which 180 were positive observations. The positive class represented approximately 5.04% of the testing dataset.
+## 6. Walk-Forward Evaluation
 
-| Metric | Baseline | + Z-scores | + Z-scores and Isolation Forest |
-|---|---:|---:|---:|
-| ROC-AUC | 0.6243 | 0.6016 | 0.4910 |
-| PR-AUC | 0.0897 | 0.0639 | 0.0451 |
-| Precision | 0.1404 | 0.0625 | 0.0506 |
-| Recall | 0.1833 | 0.1278 | 0.1778 |
-| False alarm rate | 0.0595 | 0.1017 | 0.1768 |
+A more realistic evaluation was conducted using chronological walk-forward testing and publication-lag adjustments for financial indicators.
 
-The baseline model achieved the strongest performance across the reported metrics.
+Unlike conventional random train-test splitting, walk-forward evaluation preserves the temporal ordering of financial observations.
 
-Adding Z-score and Isolation Forest features did not improve predictive performance in this experiment. The false alarm rate increased substantially when additional anomaly features were included.
-
-These findings demonstrate that increasing model complexity does not necessarily improve early-warning performance.
-
-## 7. Early-Warning Lead-Time Analysis
-
-Network anomaly signals were compared with traditional financial stress indicators to determine how early they identified historical market stress episodes.
-
-Using the trailing stress episode definition, the following results were obtained:
-
-| Signal | Early warnings | Median lead days | False alarms per year |
-|---|---:|---:|---:|
-| Network anomaly (combined) | 12/13 | 24.5 | 0.67 |
-| Network Z-score only | 12/13 | 24.5 | 0.67 |
-| VIX > 25 | 13/13 | 18.0 | 1.38 |
-| VIX Z-score >= 2 | 11/13 | 23.0 | 1.24 |
-| STLFSI4 > 0 (lagged) | 10/13 | 35.5 | 1.19 |
-| STLFSI4 > 1 (lagged) | 2/13 | 60.0 | 0.29 |
-| Combined model alert | 5/9 | 37.0 | 1.97 |
-| Baseline model alert | 5/9 | 38.0 | 1.08 |
-
-Network anomaly detection provided early warnings for 12 of the 13 evaluated stress episodes, representing approximately 92.3%.
-
-Compared with the VIX > 25 threshold, the network anomaly signal provided a longer median lead time and approximately 52% fewer false alarm events per year.
-
-However, VIX > 25 successfully warned before all 13 episodes.
-
-The combined network anomaly signal produced identical results to the Z-score-only signal, indicating that Isolation Forest did not provide additional warning benefits in this configuration.
-
-The combined model alert also generated more false alarms than the baseline model alert.
-
-These results suggest that network indicators can provide useful supplementary warnings, although no single signal performed best across every evaluation criterion.
-
-The model-based alerts were evaluated on fewer episodes than the individual network and benchmark signals, so their results should not be compared without considering differences in evaluation coverage.
-
-## 8. Walk-Forward Validation
-
-Walk-forward validation was conducted to evaluate performance under more realistic chronological testing conditions.
-
-The analysis also examined the effect of accounting for publication delays in FRED financial indicators.
+### Walk-Forward Comparison
 
 | Evaluation setup | Model | ROC-AUC | PR-AUC |
 |---|---|---:|---:|
-| Original evaluation | VIX only | 0.9479 | 0.7241 |
-| Original evaluation | Combined | 0.9577 | 0.7506 |
-| FRED publication lag | VIX only | 0.9479 | 0.7241 |
-| FRED publication lag | Combined | 0.9512 | 0.7206 |
-| Walk-forward validation | VIX only | 0.9434 | 0.7607 |
-| Walk-forward validation | Combined | 0.9180 | 0.7112 |
-| Early-warning walk-forward | VIX only | 0.5711 | 0.0677 |
-| Early-warning walk-forward | Combined | 0.4902 | 0.0662 |
+| Initial evaluation | VIX only | 0.9479 | 0.7241 |
+| Initial evaluation | Combined | 0.9577 | 0.7506 |
+| Publication-lag adjustment | VIX only | 0.9479 | 0.7241 |
+| Publication-lag adjustment | Combined | 0.9512 | 0.7206 |
+| Walk-forward classification | VIX only | 0.9434 | 0.7607 |
+| Walk-forward classification | Combined | 0.9180 | 0.7112 |
+| Walk-forward early warning | VIX only | 0.5711 | 0.0677 |
+| Walk-forward early warning | Combined | 0.4902 | 0.0662 |
 
-The original evaluation suggested that combining market indicators improved classification performance.
+The initial improvements observed in the combined model were not consistently maintained after publication-lag adjustments and walk-forward testing.
 
-However, after accounting for publication delays and applying walk-forward validation, the improvement became less consistent.
+Under the walk-forward early-warning configuration, both models demonstrated substantially weaker performance than the retrospective classification experiments.
 
-The VIX-only model achieved stronger performance than the combined model under both walk-forward configurations.
+The combined model achieved a ROC-AUC of approximately 0.49, indicating discrimination performance close to random ranking.
 
-Early-warning performance was substantially weaker than retrospective stress classification performance. This highlights the difficulty of predicting future market stress rather than identifying stress that is already occurring.
+These findings highlight the difference between identifying existing market stress and predicting future market stress.
 
-## 9. Volatility Forecasting Evaluation
+## 7. Updated Network Anomaly and Sentiment Model Evaluation
 
-Three models were evaluated for 20-day volatility forecasting:
+Following the November 2026 data refresh, the predictive evaluation was expanded to include updated network anomaly features and corporate filing sentiment.
 
-- Persistence baseline.
-- HAR-style volatility model.
-- Volatility model with network cluster features.
+The updated results were reviewed on December 2, 2026.
 
-Forecasting accuracy was compared across four historical market periods using RMSE, where lower values indicate better performance.
+### Evaluation Dataset
 
-| Market period | Persistence | HAR-style | Volatility + Clusters |
-|---|---:|---:|---:|
-| 2010–2012: Euro crisis | 0.0722 | 0.0659 | 0.0635 |
-| 2013–2019: Bull market | 0.0610 | 0.0543 | 0.0748 |
-| 2020–2021: COVID-19 | 0.1696 | 0.1414 | 0.1479 |
-| 2022–2026: Rate hikes and tariffs | 0.0740 | 0.0651 | 0.0663 |
+| Metric | Result |
+|---|---:|
+| Test days | 3,591 |
+| Positive observations | 180 |
+| Positive class prevalence | 5.01% |
 
-The HAR-style model outperformed the persistence baseline across all four market periods and achieved the lowest forecasting error in three of the four periods.
+Four model configurations were evaluated:
 
-Adding network cluster features improved forecasting accuracy during the 2010–2012 crisis period. However, the cluster-enhanced model did not consistently outperform the HAR-style model during other periods.
+- Baseline using VIX and volatility.
+- Model incorporating network Z-score features.
+- Model incorporating network Z-scores and Isolation Forest features.
+- Model incorporating filing sentiment features.
 
-These results indicate that network features may provide forecasting benefits under certain market conditions, but their effectiveness varies across market regimes.
+### Updated Model Performance
 
-## 10. Historical Stress Episode Evaluation
+| Metric | Baseline | + Z-scores | + Z-scores and IF | + Filing sentiment |
+|---|---:|---:|---:|---:|
+| ROC-AUC | 0.6248 | 0.6015 | 0.4912 | 0.5392 |
+| PR-AUC | 0.0896 | 0.0637 | 0.0449 | 0.0917 |
+| Precision | 0.1404 | 0.0618 | 0.0521 | 0.1038 |
+| Recall | 0.1833 | 0.1278 | 0.1833 | 0.1222 |
+| False alarm rate | 0.0592 | 0.1023 | 0.1759 | 0.0557 |
 
-The project evaluated warning performance across multiple historical market stress episodes.
+### Network Anomaly Findings
 
-Some indicators provided advance warnings during the 2022 bear market and the 2025 tariff-related selloff. However, several other episodes, including the COVID-19 market crash and the 2018 selloffs, were not successfully predicted in the separate forecasting-based warning evaluation.
+Adding network Z-score features reduced ROC-AUC and PR-AUC relative to the baseline.
 
-The variation in results demonstrates that market stress events can develop differently depending on economic conditions, market structure, and the speed of emerging shocks.
+The model incorporating both Z-scores and Isolation Forest features achieved a ROC-AUC of approximately 0.49 and generated the highest false alarm rate among the four configurations.
 
-A combination of indicators may provide complementary information, but the results do not establish that combining additional features consistently improves advance prediction.
+These findings indicate that increasing model complexity did not necessarily improve predictive performance.
 
-## 11. Evaluation Limitations
+Network features may remain useful for monitoring structural changes in financial markets even when their inclusion does not improve classification models.
 
-Several limitations should be considered when interpreting the evaluation results:
+### Expanded Sentiment Findings
 
-- Market stress observations represent a small proportion of the historical dataset, creating class imbalance.
-- The original centered realized volatility stress labels incorporate future observations, limiting their interpretation as real-time warning targets.
-- Publication delays in financial stress indicators can affect the availability of information.
-- Retrospective stress classification is different from predicting future stress episodes.
-- The original sentiment evaluation was limited to five companies and one year of data.
-- Different stress definitions and evaluation periods affect the comparability of results.
-- Additional model features can increase false alarms without improving predictive performance.
-- Network and forecasting performance may vary across market regimes.
+The filing sentiment model achieved the highest PR-AUC and lowest false alarm rate among the evaluated configurations.
 
-Chronological validation, trailing stress definitions, and publication-lag adjustments provide more realistic evaluation conditions, although they do not eliminate all limitations.
+Compared with the baseline:
 
-## 12. Evaluation Summary
+- PR-AUC increased from 0.0896 to 0.0917.
+- False alarm rate decreased from 5.92% to 5.57%.
+- ROC-AUC decreased from 0.6248 to 0.5392.
+- Precision decreased from 14.04% to 10.38%.
+- Recall decreased from 18.33% to 12.22%.
 
-The evaluation produced mixed but informative results.
+The sentiment model therefore demonstrated mixed performance.
 
-The initial combined market-indicator model improved recall and ranking performance compared with the VIX-only baseline. However, these improvements were not consistently maintained under more realistic walk-forward and early-warning evaluations.
+Although the model produced fewer false alarms and a modest improvement in PR-AUC, it identified fewer actual stress observations and demonstrated weaker overall discrimination.
 
-Network anomaly signals demonstrated promising episode-level warning performance, providing advance warnings for 12 of 13 stress episodes under the trailing definition while generating fewer false alarms per year than the VIX > 25 threshold.
+No statistical significance testing was performed to establish whether the small PR-AUC improvement was meaningful.
 
-The HAR-style volatility model also demonstrated consistent forecasting improvements over the persistence baseline.
+## 8. Historical Early-Warning and Lead-Time Evaluation
 
-Overall, the findings suggest that network features, sentiment information, and volatility forecasting can provide complementary perspectives on market conditions. However, the available evidence does not establish that a combined system consistently predicts market stress earlier or more accurately than traditional financial indicators.
+Historical early-warning evaluation was conducted across 13 market stress episodes.
 
-## Supporting Project Files
+The evaluation compared network anomalies, conventional financial indicators, and expanded filing sentiment signals.
 
-- `notebooks/10_evaluation_backtesting.ipynb`
-- `notebooks/11_robustness_checks.ipynb`
-- `notebooks/outputs/rishi_week5/model_metrics.csv`
-- `notebooks/outputs/rishi_week6/signal_summary.csv`
-- `walk_forward_comparison.csv`
-- `forecast_accuracy_by_period.csv`
-- `warnings_by_episode.csv`
+An early warning was defined using the project's warning window of up to 60 trading days before the stress episode onset. Late warnings were evaluated within the specified post-onset window.
+
+Two stress episode definitions were considered:
+
+- The original episode start definition based on centered volatility.
+- The alternative trailing volatility episode start definition.
+
+The trailing definition provides a more operationally relevant comparison because trailing volatility does not require future returns to calculate the current volatility measurement.
+
+### Original Stress Episode Definition
+
+| Signal | Episodes | Early | Late | Missed | Median lead days | False alarms/year |
+|---|---:|---:|---:|---:|---:|---:|
+| Network anomaly | 13 | 8 | 4 | 1 | 27.5 | 0.62 |
+| Network Z-score only | 13 | 8 | 4 | 1 | 27.5 | 0.62 |
+| VIX > 25 | 13 | 8 | 5 | 0 | 39.5 | 1.37 |
+| VIX Z-score >= 2 | 13 | 7 | 5 | 1 | 29.0 | 1.28 |
+| STLFSI4 > 0 (lagged) | 13 | 8 | 3 | 2 | 41.5 | 1.14 |
+| STLFSI4 > 1 (lagged) | 13 | 2 | 0 | 11 | 57.5 | 0.24 |
+| MD&A tone drop | 13 | 3 | 0 | 10 | 40.0 | 0.44 |
+| Risk Factors signal | 13 | 0 | 0 | 13 | N/A | 0.39 |
+
+Under the original stress episode definition, network anomalies and VIX above 25 both successfully warned before eight historical episodes.
+
+The network anomaly signal generated approximately 0.62 false alert events per year, compared with approximately 1.37 for VIX above 25.
+
+However, VIX achieved a longer median lead time and missed no episodes when late warnings were also considered.
+
+### Trailing Stress Episode Definition
+
+| Signal | Episodes | Early | Late | Missed | Median lead days | False alarms/year |
+|---|---:|---:|---:|---:|---:|---:|
+| Network anomaly | 13 | 12 | 0 | 1 | 24.5 | 0.71 |
+| Network Z-score only | 13 | 12 | 0 | 1 | 24.5 | 0.71 |
+| VIX > 25 | 13 | 13 | 0 | 0 | 18.0 | 1.47 |
+| VIX Z-score >= 2 | 13 | 11 | 1 | 1 | 23.0 | 1.33 |
+| STLFSI4 > 0 (lagged) | 13 | 10 | 3 | 0 | 35
