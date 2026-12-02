@@ -32,6 +32,7 @@ render_network_panel, NETWORK_ERROR = _load_panel("network", "render_network_pan
 render_clusters_panel, CLUSTERS_ERROR = _load_panel("clusters", "render_clusters_panel")
 render_sentiment_panel, SENTIMENT_ERROR = _load_panel("sentiment_panel", "show_sentiment_panel")
 render_forecasts_panel, FORECASTS_ERROR = _load_panel("forecasts", "render_forecasts_panel")
+render_events_panel, EVENTS_ERROR = _load_panel("market_events", "render_market_events_panel")
 
 # 1. Page Configuration
 st.set_page_config(
@@ -45,7 +46,7 @@ st.sidebar.title("Market Stress Dashboard")
 st.sidebar.write("Developed by Team RGBFS")
 page = st.sidebar.radio(
     "Navigation", 
-    ["Overview", "Data & Alerts", "Network & Clusters", "Sentiment Anomalies", "Volatility Forecasts"]
+    ["Overview", "Data & Alerts", "Market Features & Events", "Network & Clusters", "Sentiment Anomalies", "Volatility Forecasts"]
 )
 
 # 3. Page Layouts & Panels
@@ -108,6 +109,13 @@ elif page == "Data & Alerts":
         st.code(ALERTS_ERROR)
     else:
         render_alerts_panel()
+
+elif page == "Market Features & Events":
+    if render_events_panel is None:
+        st.error("The Market Features & Events panel could not load. Send the text below to Rishi.")
+        st.code(EVENTS_ERROR)
+    else:
+        render_events_panel()
 
 elif page == "Network & Clusters":
     if render_network_panel is None:
