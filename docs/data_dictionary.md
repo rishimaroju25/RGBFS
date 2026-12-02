@@ -126,3 +126,7 @@ Full corpus (Week 8): 50 large S&P 500 companies, all 11 sectors (list in `src/s
 * About 23% of member-days have no price (62% coverage in 2008, 92% in 2022), mostly firms that failed or were acquired. Stress in 2008 is likely understated. Details in `survivorship_bias.md`.
 * Failed firms' final "delisting" return is never in Yahoo data.
 * Text covers 50 companies, not the whole index. GOOGL and DIS changed CIK during the sample (predecessor CIKs are added in `src/sentiment.py`); check `coverage_full.csv` for missing years.
+
+## November 2026 check and political events (`scripts/nov2026_event_study.py`)
+
+Written to `notebooks/outputs/rishi_week8/`: `daily.csv` (features per trading day, 2006 on), `novdec.csv` (Oct to Nov 2026 with sector ETF returns), `sectors.csv`, `events.csv` (19 elections, shutdowns, tariff and war events with SPY, VIX and correlation reactions), `spikes.csv` (largest SPY moves, VIX jumps and correlation surges), `summary.json` (headline numbers) and `news_nov2026.csv` (sourced news timeline). The poster is in `docs/poster/`.
