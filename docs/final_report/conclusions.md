@@ -1,6 +1,6 @@
 # Conclusions and Future Directions
 
-##### author: Fatima
+**Author:** Fatima
 
 ## 1. Project Overview
 

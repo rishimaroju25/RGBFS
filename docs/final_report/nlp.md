@@ -1,6 +1,6 @@
 # Natural Language Processing (NLP) and Sentiment Analysis
 
-##### author: Grace
+**Author:** Fatima 
 
 ## 1. Data Collection and Preprocessing
 
