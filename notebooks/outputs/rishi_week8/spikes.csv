@@ -1,0 +1,58 @@
+kind,date,value,network_alert,context
+SPY worst days,2020-03-16,-0.11588638371009718,True,during: COVID-19 crash
+SPY worst days,2008-10-15,-0.10363719257328885,True,during: Global financial crisis (Lehman)
+SPY worst days,2020-03-12,-0.10056918661219871,True,during: COVID-19 crash
+SPY worst days,2008-12-01,-0.09274934228773812,True,during: Global financial crisis (Lehman)
+SPY worst days,2008-09-29,-0.08160208812910152,True,during: Global financial crisis (Lehman)
+SPY worst days,2020-03-09,-0.08131284218600054,True,during: COVID-19 crash
+SPY worst days,2008-11-20,-0.07713255242285921,True,during: Global financial crisis (Lehman)
+SPY worst days,2008-10-09,-0.07239755423199057,True,during: Global financial crisis (Lehman)
+SPY worst days,2011-08-08,-0.06734091628045125,True,S&P downgrades U.S. credit rating (announced Fri Aug 5)
+SPY worst days,2008-11-19,-0.06622447172449508,True,during: Global financial crisis (Lehman)
+SPY worst days,2025-04-04,-0.06032665044750196,False,'Liberation Day' tariffs (announced Apr 2 after close)
+SPY worst days,2020-06-11,-0.059377451681171145,False,during: COVID-19 crash
+SPY worst days,2008-11-06,-0.05700562805735032,True,2008 presidential election (Obama)
+SPY worst days,2008-10-22,-0.055993284412571676,True,during: Global financial crisis (Lehman)
+SPY worst days,2009-01-20,-0.054231008953614435,False,during: Global financial crisis (Lehman)
+SPY worst days,2008-10-06,-0.05227634734408593,True,during: Global financial crisis (Lehman)
+SPY worst days,2008-10-24,-0.05204538862001584,True,during: Global financial crisis (Lehman)
+SPY worst days,2020-03-18,-0.051959815934512044,True,during: COVID-19 crash
+SPY worst days,2008-11-14,-0.051195325957074544,True,during: Global financial crisis (Lehman)
+SPY worst days,2025-04-03,-0.050536460088297375,False,'Liberation Day' tariffs (announced Apr 2 after close)
+SPY best days,2008-10-13,0.13557744070977584,True,during: Global financial crisis (Lehman)
+SPY best days,2008-10-28,0.1105175092911237,True,during: Global financial crisis (Lehman)
+SPY best days,2025-04-09,0.09986290397924869,True,during: Spring 2025 tariff selloff
+SPY best days,2020-03-24,0.08673091735868432,True,during: COVID-19 crash
+SPY best days,2020-03-13,0.08202799077494571,True,during: COVID-19 crash
+SPY best days,2009-03-23,0.06936690775167964,False,during: Global financial crisis (Lehman)
+SPY best days,2008-11-24,0.06699564588550722,True,during: Global financial crisis (Lehman)
+SPY best days,2020-04-06,0.06500694986315558,True,during: COVID-19 crash
+SPY best days,2008-11-13,0.06047378920214985,True,during: Global financial crisis (Lehman)
+SPY best days,2008-10-20,0.05834386741663522,True,during: Global financial crisis (Lehman)
+VIX one-day jumps,2018-02-05,1.1559792027729636,True,during: Feb 2018 volatility spike
+VIX one-day jumps,2024-12-18,0.7403906742281035,False,
+VIX one-day jumps,2026-11-05,0.6965683323299219,True,2026 midterms (Democrats win House and Senate)
+VIX one-day jumps,2024-08-05,0.648995297135528,True,
+VIX one-day jumps,2007-02-27,0.6421524663677127,False,
+VIX one-day jumps,2021-01-27,0.6164205039096438,False,
+VIX one-day jumps,2021-11-26,0.5403659849300324,False,
+VIX one-day jumps,2025-04-04,0.5093271152564958,False,'Liberation Day' tariffs (announced Apr 2 after close)
+VIX one-day jumps,2011-08-08,0.5,True,S&P downgrades U.S. credit rating (announced Fri Aug 5)
+VIX one-day jumps,2016-06-24,0.4933333333333334,False,Brexit referendum result
+VIX one-day jumps,2020-06-11,0.4795067101922379,False,during: COVID-19 crash
+VIX one-day jumps,2020-02-24,0.46545667447306815,False,during: COVID-19 crash
+VIX one-day jumps,2015-08-21,0.46447230929989547,False,during: China devaluation selloff
+VIX one-day jumps,2017-05-17,0.46384976525821586,False,
+VIX one-day jumps,2015-08-24,0.4534427399215126,False,during: China devaluation selloff
+Correlation surges (20-day rise),2020-03-16,0.46008307264982684,True,during: COVID-19 crash
+Correlation surges (20-day rise),2018-02-12,0.42050881783366284,True,during: Feb 2018 volatility spike
+Correlation surges (20-day rise),2025-04-28,0.34072161459062794,True,during: Spring 2025 tariff selloff
+Correlation surges (20-day rise),2007-03-26,0.27923043144973714,True,
+Correlation surges (20-day rise),2008-10-09,0.26786241225058016,True,during: Global financial crisis (Lehman)
+Correlation surges (20-day rise),2018-11-06,0.23740789678105634,True,2018 midterms (Democrats win House)
+Correlation surges (20-day rise),2015-09-17,0.22081874525162948,True,
+Correlation surges (20-day rise),2026-11-23,0.1925720008906801,True,
+Correlation surges (20-day rise),2019-08-29,0.19102760574953337,False,
+Correlation surges (20-day rise),2011-08-23,0.1847022199523337,True,"during: U.S. debt ceiling, S&P downgrade and euro-area debt crisis"
+Correlation surges (20-day rise),2022-05-18,0.17564641620945948,True,during: 2022 rate-hike bear market (first leg)
+Correlation surges (20-day rise),2014-08-13,0.16674449163820004,True,
