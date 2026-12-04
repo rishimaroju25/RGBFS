@@ -1,308 +1,136 @@
 # Conclusions and Future Directions
 
-**Author:** Fatima
+**Author:** Fatima (edited for wording and checked against the saved outputs by Rishi on December 4, 2026)
 
-## 1. Project Overview
+## 1. Project overview
 
-The objective of this project was to develop a market stress early-warning system that combines traditional financial indicators, stock network analysis, anomaly detection, volatility forecasting, and natural language processing.
+The goal of this project was to build an early-warning system for U.S. stock market stress that combines standard market indicators, stock network analysis, anomaly detection, volatility forecasting, and sentiment from company filings. We wanted to know whether changes in how stocks move together, in financial conditions, or in the tone of company filings show up before major stress periods.
 
-The project investigated whether changes in market structure, financial conditions, and corporate filing sentiment could provide useful warning information before significant market stress periods.
+The price data covers S&P 500 stocks from 2005 to November 2026, and the filing sentiment covers 2006 to 2026. We also built an interactive Streamlit dashboard that shows the market indicators, network measures, sentiment, anomaly alerts, and volatility forecasts in one place.
 
-The system was developed using historical U.S. equity market data covering approximately two decades, from 2006 to 2026.
+## 2. Key findings
 
-An interactive dashboard was also developed to present financial indicators, network behavior, sentiment trends, anomaly alerts, and volatility forecasts within a unified monitoring environment.
+### 2.1 Standard market indicators
 
-## 2. Key Findings
+The VIX and realized volatility were very good at recognizing stress that was already happening. In our first test, a combined indicator model reached a ROC-AUC of 0.9577 compared with 0.9479 for the VIX alone, and raised recall from 75.56% to 88.89%, but it also produced more false alarms and lower precision.
 
-### 2.1 Traditional Financial Indicators
+Once we used stricter walk-forward testing and delayed the Fed indexes by their publication lag, that advantage went away, and the VIX alone did better. When the question became "will stress start in the next few weeks?", every model was close to a coin flip. The main takeaway is that recognizing stress is much easier than predicting it, and the VIX remains a hard baseline to beat.
 
-Traditional indicators, particularly VIX and realized volatility, demonstrated strong performance in identifying existing market stress.
+### 2.2 Network analysis and anomaly detection
 
-In the initial retrospective classification experiment, the combined financial indicator model achieved a ROC-AUC of 0.9577, compared with 0.9479 for the VIX-only baseline.
+Stocks became much more connected during stress. Average correlation was about 0.52 inside stress episodes and 0.30 outside, and the share of strongly linked stock pairs rose from about 13% to about 49%.
 
-The combined model also increased recall from 75.56% to 88.89%.
+As a standalone alarm, the network anomaly signal warned early for 8 of the 13 historical episodes using the original start dates, with a median lead time of 27.5 trading days. Using the later trailing start dates, it warned early for 12 of 13 with a median lead of 24.5 days.
 
-However, these improvements were accompanied by an increase in false alarms and a reduction in precision.
-
-More realistic walk-forward evaluation and publication-lag adjustments showed that the initial improvements were not consistently maintained.
-
-These findings demonstrate that traditional financial indicators remain important benchmarks and that identifying existing stress is considerably easier than predicting future stress.
-
-### 2.2 Network Analysis and Anomaly Detection
-
-Network analysis demonstrated that relationships between stocks change substantially during periods of financial stress.
-
-Average stock correlations generally increased during major stress periods, indicating stronger co-movement among equities.
-
-Network-based anomaly indicators provided useful information about changes in market structure that may not be fully captured by individual financial indicators.
-
-Under the original stress episode definition, network anomalies successfully warned before eight of the 13 historical stress episodes, with a median lead time of 27.5 days.
-
-Under the trailing volatility definition, network anomalies warned before 12 of the 13 historical episodes, with a median lead time of 24.5 days.
-
-### Historical Network and VIX Comparison
-
-| Metric | Network anomaly | VIX > 25 |
+| Measure | Network anomaly | VIX > 25 |
 |---|---:|---:|
-| Original definition: early warnings | 8/13 | 8/13 |
-| Original definition: median lead days | 27.5 | 39.5 |
-| Original definition: false alarms/year | 0.62 | 1.37 |
-| Trailing definition: early warnings | 12/13 | 13/13 |
-| Trailing definition: median lead days | 24.5 | 18.0 |
-| Trailing definition: false alarms/year | 0.71 | 1.47 |
+| Original start: early warnings | 8 of 13 | 8 of 13 |
+| Original start: median lead (days) | 27.5 | 39.5 |
+| Original start: false alarms per year | 0.62 | 1.37 |
+| Trailing start: early warnings | 12 of 13 | 13 of 13 |
+| Trailing start: median lead (days) | 24.5 | 18.0 |
+| Trailing start: false alarms per year | 0.71 | 1.47 |
 
-Network anomalies generated fewer false alert events than the VIX threshold under both stress definitions.
+The network signal had roughly half as many false alarms as VIX above 25 under both definitions. But it was usually not faster: episode by episode, it fired before VIX above 25 in only 4 of 13 episodes. It did best on crises that built up over several weeks and worst on sudden shocks like the 2010 flash crash and COVID-19. Network analysis works best as a second opinion next to the standard indicators, not as a replacement for them.
 
-However, network indicators did not consistently outperform VIX in episode coverage or lead time.
+### 2.3 Volatility forecasting
 
-The findings support the use of network analysis as a complementary market monitoring approach rather than a replacement for traditional financial indicators.
+We compared three ways to forecast SPY volatility over the next 20 trading days.
 
-### 2.3 Volatility Forecasting
-
-The forecasting component compared persistence, HAR-style volatility forecasting, and models incorporating network cluster features.
-
-| Forecasting approach | Approximate RMSE |
+| Forecasting approach | Walk-forward RMSE |
 |---|---:|
-| Persistence baseline | 0.087 |
-| HAR-style model | 0.075 |
-| Volatility and cluster features | 0.084 |
+| Persistence (use recent volatility) | 0.087 |
+| HAR-style regression | 0.075 |
+| HAR plus cluster features | 0.084 |
 
-The HAR-style model achieved the lowest overall forecasting error and consistently outperformed the persistence baseline across the four evaluated market periods.
+The HAR-style model had the lowest error overall and beat persistence in all four market periods we checked. Adding cluster features helped in some periods (2010-2012, COVID, and 2022-2026) but hurt in 2013-2019, and never beat the HAR model overall. A simple, well-built baseline was hard to beat.
 
-Network cluster features improved forecasting performance during certain historical periods but did not consistently outperform the HAR-style model.
+### 2.4 Sentiment from company filings
 
-These results indicate that the predictive usefulness of network features may depend on the prevailing market regime.
+The NLP work grew from a five-company pilot into a dataset covering 50 companies across all 11 sectors. FinBERT scored paragraphs from the MD&A and Risk Factors sections of 10-K and 10-Q filings.
 
-### 2.4 Natural Language Processing and Financial Sentiment
-
-The NLP component successfully expanded from an initial five-company pilot study to a historical sentiment dataset covering 50 companies across all 11 S&P 500 sectors.
-
-The expanded analysis used FinBERT to evaluate sentiment in Management's Discussion and Analysis (MD&A) and Risk Factors sections of SEC filings.
-
-### Expanded NLP Dataset
-
-| Metric | Result |
+| Measure | Value |
 |---|---:|
-| Companies analyzed | 50 |
-| Sectors represented | 11 |
-| Unique SEC filings | 3,826 |
+| Companies | 50 |
+| Sectors | 11 |
+| SEC filings with sentiment scores | 3,826 |
 | Filing-section records | 7,125 |
-| Paragraph observations | 446,597 |
+| Paragraphs scored (summed over records) | 446,597 |
 | Market-wide daily observations | 5,256 |
-| MD&A daily sentiment coverage | 99.70% |
-| Risk Factors daily sentiment coverage | 99.54% |
+| MD&A daily coverage | 99.70% |
+| Risk Factors daily coverage | 99.54% |
 
-The expanded sentiment analysis confirmed that Risk Factors sections contained considerably more negative financial language than MD&A sections.
+Risk Factors sections were much more negative than MD&A sections (average sentiment of -0.52 vs. -0.01 per filing), which mostly reflects the standard legal language in Risk Factors rather than real bad news.
 
-At the filing level, average MD&A sentiment was approximately -0.0097, compared with -0.5192 for Risk Factors.
+As a warning signal, the MD&A tone drop warned early for 3 of the 13 episodes, with a median lead of 40 trading days on the original start dates (50 on the trailing ones). It had about 0.44 false alarms per year but missed 10 episodes. The Risk Factors signal never warned early. Sentiment can add some information, but it is not reliable enough to use on its own.
 
-The expanded historical evaluation demonstrated that MD&A tone changes provided early warnings for three of the 13 historical stress episodes.
+## 3. Prediction models
 
-The median lead time was 40 days under the original stress definition and 50 days under the trailing stress definition.
+The final model test had 3,591 test days with 180 positive days (an episode starting within the next 20 trading days).
 
-The MD&A signal generated approximately 0.44 false alert events per year but missed 10 of the 13 historical episodes.
-
-The tested Risk Factors signal did not successfully identify any of the 13 historical episodes.
-
-These findings suggest that financial sentiment can provide additional warning information in selected circumstances but is not sufficiently reliable as a standalone early-warning indicator.
-
-## 3. Overall Predictive Model Performance
-
-The updated predictive model evaluation included 3,591 test days and 180 positive observations.
-
-Four model configurations were compared to determine whether network anomalies and financial sentiment improved early-warning performance.
-
-| Model configuration | ROC-AUC | PR-AUC | Recall | False alarm rate |
+| Model | ROC-AUC | PR-AUC | Recall | False alarm rate |
 |---|---:|---:|---:|---:|
 | Baseline: VIX and volatility | 0.6248 | 0.0896 | 0.1833 | 0.0592 |
-| Network Z-scores | 0.6015 | 0.0637 | 0.1278 | 0.1023 |
-| Network Z-scores and Isolation Forest | 0.4912 | 0.0449 | 0.1833 | 0.1759 |
-| Filing sentiment model | 0.5392 | 0.0917 | 0.1222 | 0.0557 |
+| + network z-scores | 0.6015 | 0.0637 | 0.1278 | 0.1023 |
+| + z-scores and Isolation Forest | 0.4912 | 0.0449 | 0.1833 | 0.1759 |
+| + filing sentiment | 0.5392 | 0.0917 | 0.1222 | 0.0557 |
 
-The baseline achieved the highest ROC-AUC, while the filing sentiment model achieved the highest PR-AUC and lowest false alarm rate.
+The baseline had the best ROC-AUC. The sentiment model had a slightly higher PR-AUC and a slightly lower false alarm rate, but worse recall, precision, and ROC-AUC. Adding network features made the model worse. More features and more complex models did not make the warnings more reliable.
 
-However, the sentiment model demonstrated lower recall, precision, and ROC-AUC than the baseline.
+## 4. November 2026 case study
 
-The addition of network anomaly features also failed to consistently improve predictive performance.
+The November 2026 selloff gave us a recent example to look at. In our data, SPY fell about 11.46% from its October 6 high to its November 20 low. The VIX reached 35.89 on November 20, and trailing 21-day realized volatility was about 31.3% by November 23.
 
-These findings demonstrate that increasing the number of features or model complexity does not necessarily improve early-warning reliability.
-
-Although individual components provide useful market information, their predictive contributions vary across evaluation metrics and historical conditions.
-
-## 4. November 2026 Market Stress Case Study
-
-The November 2026 event study provided a recent example of how the different components of the system behaved during a developing market stress period.
-
-According to the refreshed project dataset, SPY experienced an approximately 11.46% peak-to-low decline between October 6 and November 20, 2026.
-
-VIX reached 35.89 on November 20, while trailing 21-day realized volatility reached approximately 31.30% by November 23.
-
-### Warning Sequence
-
-| Date | Warning signal |
+| Date | First signal |
 |---|---|
-| November 2, 2026 | MD&A sentiment tone-drop warning |
+| November 2, 2026 | MD&A tone drop |
 | November 4, 2026 | Network anomaly alarm |
-| November 5, 2026 | VIX exceeded 25 |
+| November 5, 2026 | VIX above 25 |
 | November 20, 2026 | Trailing 21-day volatility reached 25% |
 
-The sentiment signal appeared two calendar days before the network anomaly alarm, three calendar days before the VIX warning, and 18 calendar days before the trailing volatility stress threshold was reached.
+The sentiment signal came two calendar days before the network alarm, three before the VIX crossed 25, and 18 before volatility crossed 25%. Average stock correlation also rose from about 0.158 on October 30 to 0.349 on November 23.
 
-Average stock correlation also increased from approximately 0.1577 on October 30 to 0.3486 on November 23.
+This is a good example of the different signals working together, but it is one case. Sentiment missed most earlier episodes, so November 2026 should be seen as a promising example and not as proof that the system works. The analysis was also done after the fact with the refreshed data, not live.
 
-This case study demonstrates how corporate sentiment, network structure, and traditional financial indicators can provide complementary information during developing market stress.
+## 5. What the project produced
 
-However, the historical evaluation showed that sentiment did not provide early warnings for most previous stress episodes.
+- One historical dataset combining market, network, volatility, and sentiment features, built on a point-in-time list of S&P 500 members
+- A stock network framework for tracking how connected the market is
+- An anomaly detector for unusual network behavior
+- A FinBERT sentiment pipeline covering 50 companies in all 11 sectors
+- A common lead-time test for comparing every warning signal the same way
+- Robustness checks across volatility windows and prediction horizons
+- A walk-forward volatility forecasting comparison
+- An interactive dashboard with captions and hover explanations for each chart
 
-Therefore, the November 2026 results should be interpreted as a promising individual case rather than evidence of consistent predictive superiority.
+The project also showed why it matters to judge a warning system on lead time, missed episodes, and false alarms, and not just on a single accuracy score.
 
-The analysis was performed retrospectively using the refreshed project dataset and does not establish independently verified real-time forecasting performance.
+## 6. Limitations
 
-## 5. Practical Contributions
+The Limitations section covers these in detail. In short:
 
-The project produced several practical contributions:
+- **Prediction is weak.** Early-warning models did much worse than same-day models, and neither network nor sentiment features consistently helped.
+- **Stress labels use future data.** The original labels use a centered volatility window, so they are an answer key only. The trailing start dates are realistic but come after stress has begun.
+- **Few episodes.** There are 13 episodes in total and 9 in the model test period, so one episode moves a hit rate a lot.
+- **Filings are slow.** Filings come out quarterly, so the daily sentiment values are mostly carried forward and do not represent new information each day.
+- **FinBERT makes mistakes.** In a manual spot check it agreed with a human reader about 63% of the time.
+- **Results depend on the market regime.** Slow-building crises were easier to warn about than sudden shocks.
+- **Selection and survivorship bias.** The sentiment sample is 50 large companies, and Yahoo is missing prices for many firms that failed or were acquired.
+- **No significance tests.** We did not compute confidence intervals or significance tests, so small differences like the sentiment model's PR-AUC gain should be read carefully.
+- **Not tested live.** The lead-time and model notebooks were rerun on November 24, 2026 with data through November 23, and the numbers in this report were checked against those saved outputs on December 4. Real-time testing is still needed.
 
-- A unified historical dataset combining financial, network, volatility, and sentiment indicators.
-- A stock network analysis framework for monitoring changes in market structure.
-- An anomaly detection system for identifying unusual network behavior.
-- An expanded FinBERT sentiment pipeline covering 50 companies across all 11 sectors.
-- A historical evaluation framework for comparing warning signals and predictive models.
-- Robustness experiments across multiple volatility windows and prediction horizons.
-- A volatility forecasting framework incorporating traditional and network-based features.
-- An interactive dashboard for visualizing market conditions and warning indicators.
+## 7. Future directions
 
-The dashboard provides a centralized environment in which users can examine different sources of market stress information rather than relying on a single indicator.
+1. **More text data.** Expand sentiment to more S&P 500 companies and add faster sources such as earnings call transcripts and news.
+2. **Better sentiment scoring.** Label more filing paragraphs by hand to measure and improve accuracy, and try finance-specific models or fine-tuning.
+3. **Better alert thresholds.** Choose thresholds on a training period only, try adaptive thresholds, and test ways of combining signals.
+4. **Stricter timing.** Use point-in-time (vintage) versions of the Fed indexes and keep all testing strictly chronological.
+5. **Regime-aware models.** Look at when network, sentiment, or standard indicators work best.
+6. **Statistics.** Add confidence intervals and significance tests, and gather more episodes (other countries or earlier years).
+7. **Dashboard.** Add automatic data updates, adjustable thresholds, and explanations for past alerts.
 
-The project also demonstrates the importance of evaluating both predictive performance and practical warning behavior, including lead time, missed episodes, and false alarm frequency.
+## 8. Final conclusion
 
-## 6. Project Limitations
+This project shows that standard indicators, stock networks, volatility forecasts, and filing sentiment can be brought together into one market stress monitoring system. Standard indicators like the VIX remain the strongest benchmark. The network anomaly signal gave useful warnings with fewer false alarms than a simple VIX threshold, but it was not consistently faster and did not help the prediction models. Sentiment looked promising in November 2026 but missed most past episodes.
 
-Despite the useful findings, several limitations must be considered.
-
-### 6.1 Predictive Reliability
-
-The early-warning models demonstrated considerably weaker performance than the retrospective stress classification models.
-
-Neither network anomaly features nor corporate filing sentiment consistently improved predictive performance across all evaluation metrics.
-
-### 6.2 Stress Episode Definition
-
-The original stress labels were based on centered realized volatility, which incorporates future returns.
-
-Although this approach is useful for historical analysis, it is not directly observable in real time.
-
-The alternative trailing volatility definition provides a more operationally relevant comparison.
-
-### 6.3 Limited Historical Stress Episodes
-
-The historical warning evaluation included 13 stress episodes, while model-based alert evaluation included nine eligible episodes.
-
-The relatively small number of historical events limits the ability to establish general predictive reliability.
-
-### 6.4 Sentiment Data Availability
-
-SEC filings are released periodically rather than daily.
-
-Although sentiment scores were aligned with trading dates and carried forward, daily observations do not necessarily represent newly available information.
-
-The expanded sentiment dataset also showed lower average company coverage for Risk Factors than for MD&A.
-
-### 6.5 Sentiment Classification Accuracy
-
-FinBERT may misinterpret complex financial language, company-specific terminology, and statements that require additional context.
-
-The initial manual spot check achieved approximately 63% agreement with human-assigned sentiment labels.
-
-### 6.6 Market Regime Dependence
-
-The usefulness of network and sentiment indicators varied across historical market conditions.
-
-Gradually developing financial stress may produce observable warning patterns, while sudden external shocks may occur without substantial advance indications.
-
-### 6.7 Selection and Survivorship Bias
-
-The expanded sentiment analysis focused on a selected group of 50 large companies.
-
-Although this improved sector representation, it may not fully represent historical changes in market composition or the behavior of smaller companies.
-
-### 6.8 Statistical Uncertainty
-
-Formal statistical significance tests and confidence intervals were not established for the reported differences in model performance.
-
-Small improvements, including the increase in sentiment model PR-AUC, should therefore be interpreted cautiously.
-
-### 6.9 Reproducibility and Live Evaluation
-
-The final report incorporates updated team-generated results reviewed on December 2, 2026.
-
-The reported numerical findings were checked against the available project outputs, but the complete refreshed pipeline was not independently rerun during this report update.
-
-Prospective evaluation is still required to establish the reliability of the system under live market conditions.
-
-## 7. Future Directions
-
-Several improvements could strengthen the proposed system.
-
-### 7.1 Expand Financial Sentiment Coverage
-
-Future research could extend the sentiment analysis to a larger and historically representative set of S&P 500 companies.
-
-Additional financial text sources, such as earnings call transcripts, financial news, and corporate announcements, could provide more frequent sentiment updates.
-
-### 7.2 Improve Sentiment Classification
-
-Additional manually labeled financial text could be used to evaluate and improve sentiment classification accuracy.
-
-Future experiments could investigate whether alternative financial language models or domain-specific fine-tuning improve the identification of meaningful changes in corporate tone.
-
-### 7.3 Improve Alert Calibration
-
-Future work could investigate alternative anomaly thresholds, adaptive warning rules, and methods for combining multiple warning signals.
-
-Alert thresholds should be evaluated using historical training and validation data before being applied to unseen test periods.
-
-The objective should be to balance early-warning sensitivity against excessive false alarms.
-
-### 7.4 Strengthen Temporal Evaluation
-
-Additional evaluation should use strictly chronological training and testing procedures, publication-lag adjustments, and point-in-time data availability.
-
-Prospective testing would provide a more realistic assessment of how the system performs when future market information is unavailable.
-
-### 7.5 Investigate Market Regime Dependence
-
-Future models could incorporate market regime information to determine when network features, sentiment indicators, or traditional financial indicators are most informative.
-
-This may help improve the interpretation of warning signals across different economic and financial conditions.
-
-### 7.6 Improve Statistical Evaluation
-
-Future research should establish confidence intervals and statistical significance tests for differences in model performance.
-
-Additional stress episodes and longer prospective evaluation periods would also help determine whether observed improvements are consistent.
-
-### 7.7 Enhance Dashboard Functionality
-
-The dashboard could be further improved through automated data updates, configurable warning thresholds, historical alert explanations, and additional sentiment visualizations.
-
-These improvements could make the system more useful for ongoing market monitoring and research.
-
-## 8. Final Conclusion
-
-This project demonstrates that traditional financial indicators, stock network analysis, volatility forecasting, and financial sentiment can be integrated into a unified market stress monitoring framework.
-
-The results show that traditional indicators remain strong benchmarks for identifying financial stress.
-
-Network anomaly signals provided useful historical warning information and generated fewer false alert events than a simple VIX threshold, although their predictive advantages were not consistent across all experiments.
-
-The expanded NLP component successfully processed 446,597 paragraph observations across 3,826 SEC filings from 50 companies, providing nearly continuous market-wide sentiment coverage.
-
-Corporate filing sentiment demonstrated potential as a complementary warning indicator, particularly during the November 2026 case study. However, its limited historical episode coverage and mixed predictive model performance highlight the need for further evaluation.
-
-The forecasting analysis also demonstrated that simpler volatility models can outperform more complex approaches, emphasizing the importance of strong baseline comparisons.
-
-Overall, the project does not establish a consistently reliable method for predicting financial crises. Instead, it demonstrates the value of combining multiple sources of information to improve market awareness, identify unusual behavior, and support the interpretation of developing financial stress.
-
-The proposed system is therefore best viewed as a supplementary market monitoring and decision-support framework rather than a standalone financial crisis prediction system.
-
-With further improvements in data coverage, alert calibration, statistical evaluation, and prospective testing, the framework provides a useful foundation for continued research into financial market early-warning systems.
+Overall, the project does not give a reliable way to predict market crises. What it does show is that looking at several kinds of information together gives a fuller picture of developing stress than any single indicator. The system is best used as a supporting monitoring tool, and with more data, better calibrated alerts, and live testing it could be a good starting point for further work.

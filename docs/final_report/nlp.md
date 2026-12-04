@@ -4,9 +4,9 @@
 
 ## 1. Data Collection and Preprocessing
 
-The NLP component of our Market Stress Early-Warning System uses financial disclosures from SEC EDGAR to investigate whether changes in corporate sentiment can provide early indications of market stress.
+The NLP part of the project uses company filings from SEC EDGAR to test whether changes in the tone of those filings show up before market stress.
 
-The initial prototype focused on five companies: Apple, Amazon, Alphabet, Microsoft, and NVIDIA during 2022. The analysis was subsequently expanded to 50 S&P 500 companies across all 11 sectors, covering 2006 to 2026.
+The first prototype used five companies (Apple, Amazon, Alphabet, Microsoft, and NVIDIA) during 2022. We then expanded it to 50 S&P 500 companies across all 11 sectors, covering 2006 to 2026.
 
 We focused on two sections of annual 10-K and quarterly 10-Q filings:
 
@@ -17,7 +17,7 @@ Paragraphs containing fewer than 15 words were excluded. Repeated Risk Factors p
 
 ## 2. FinBERT Sentiment Analysis
 
-We used FinBERT, a pre-trained language model designed for financial text, to classify each retained paragraph into three sentiment categories:
+We used FinBERT, a language model trained on financial text, to label each paragraph as one of three categories:
 
 - Positive: +1
 - Neutral: 0
@@ -27,7 +27,7 @@ Paragraph scores were aggregated by company, filing, and section to calculate av
 
 Tone change was calculated by comparing average sentiment with the previous filing of the same company, section, and filing type.
 
-The expanded pipeline also uses a reusable sentiment scoring cache to improve processing efficiency and avoid repeatedly scoring identical text.
+The expanded pipeline also saves scores in a cache so the same paragraph is never scored twice, which made the full run much faster.
 
 ## 3. Daily Sentiment Features
 
@@ -57,7 +57,7 @@ A manual sentiment spot check showed that FinBERT classified 19 out of 25 Risk F
 
 FinBERT achieved approximately 63% agreement with manually assigned sentiment labels.
 
-These preliminary findings indicated that Risk Factors contained more negative financial language than MD&A sections.
+This early result showed that Risk Factors sections use much more negative language than MD&A sections.
 
 ## 5. Initial Sentiment Anomaly Detection
 
@@ -108,7 +108,7 @@ This approach demonstrated how company-level financial sentiment could be integr
 
 ## 7. Expanded Sentiment Dataset
 
-The original FinBERT methodology was successfully expanded to 50 S&P 500 companies across all 11 sectors.
+The same FinBERT method was then applied to 50 S&P 500 companies across all 11 sectors.
 
 The expanded sentiment scoring results were available following the November 2026 data refresh and were reviewed on December 2, 2026.
 
@@ -130,7 +130,7 @@ The expanded sentiment scoring results were available following the November 202
 
 The paragraph total represents the sum of paragraph counts across filing-section records rather than the number of distinct text passages.
 
-The expanded dataset provides substantially broader historical and sector coverage than the original five-company pilot.
+This covers far more years and sectors than the five-company pilot.
 
 ## 8. Expanded Filing-Level Sentiment Results
 
@@ -147,7 +147,7 @@ MD&A sentiment remained close to neutral on average, while Risk Factors containe
 
 The mean negative paragraph share in Risk Factors was approximately 2.5 times that of MD&A.
 
-These findings support the descriptive pattern observed in the original pilot study. However, negative sentiment alone does not necessarily indicate an upcoming financial crisis.
+This matches what we saw in the pilot. However, negative language on its own does not mean a crisis is coming, since much of it is standard legal wording.
 
 ## 9. Market-Wide Daily Sentiment Results
 
@@ -177,7 +177,7 @@ The expanded market-wide dataset covers January 3, 2006, through November 23, 20
 | Tone-change standard deviation | 0.0308 | 0.1372 |
 | Average daily company coverage | 45.93 | 22.37 |
 
-The expanded dataset achieved nearly continuous market-wide sentiment coverage.
+The market-wide series has a value on almost every trading day.
 
 Risk Factors sentiment was more negative and more variable than MD&A sentiment. However, Risk Factors also had lower average daily company coverage.
 
@@ -187,7 +187,7 @@ High daily coverage does not imply that new financial disclosures were released 
 
 The expanded sentiment features were evaluated across 13 historical market stress episodes.
 
-The market-wide sentiment anomaly analysis used a rolling 252-trading-day historical baseline, a minimum of 120 observations, and a one-day shift in the historical baseline.
+The market-wide sentiment anomaly analysis used a rolling 252-trading-day historical baseline, a minimum of 126 observations (about six months), and a one-day shift in the historical baseline.
 
 The evaluated sentiment signals included:
 
@@ -220,7 +220,7 @@ Although the signal provided relatively long median lead times for the episodes 
 
 The Risk Factors signal did not successfully warn before any of the 13 episodes under the tested threshold.
 
-These findings indicate that sentiment may provide complementary warning information but is not sufficiently reliable as a standalone early-warning indicator.
+Sentiment may add some warning information alongside other signals, but it is not reliable enough to use on its own.
 
 ## 11. Expanded Sentiment Predictive Model Evaluation
 
@@ -265,7 +265,7 @@ The lowest MD&A tone-change Z-score during November was approximately -3.03 on N
 
 Average stock correlation also increased from approximately 0.1577 on October 30 to 0.3486 on November 23.
 
-This case study demonstrates that corporate sentiment can sometimes provide advance warning information before traditional financial indicators cross their alert thresholds.
+In this case, filing sentiment fired before the standard indicators crossed their alert levels.
 
 However, the findings represent a single retrospective case study and do not establish consistent predictive reliability or a causal relationship between sentiment changes and subsequent market stress.
 
@@ -304,17 +304,17 @@ Although the expanded sentiment analysis provides additional information about c
 
 ## 15. NLP Conclusion
 
-The NLP component successfully expanded from a five-company pilot to a historical dataset covering 50 companies across all 11 sectors.
+The NLP work grew from a five-company pilot into a historical dataset covering 50 companies across all 11 sectors.
 
 The expanded analysis processed 446,597 paragraph observations across 3,826 SEC filings and generated market-wide daily sentiment features with more than 99% sentiment coverage for both MD&A and Risk Factors.
 
-The results consistently showed that Risk Factors contained more negative financial language than MD&A.
+In both the pilot and the full dataset, Risk Factors were much more negative than MD&A.
 
 Historical evaluation demonstrated that MD&A tone changes could provide early warnings for some market stress episodes, including the promising November 2026 case study.
 
 However, sentiment signals missed most historical stress episodes, and adding sentiment features did not consistently improve predictive model performance.
 
-Overall, financial sentiment is best interpreted as a supplementary source of market stress information rather than a replacement for traditional financial indicators.
+Overall, filing sentiment is best used as an extra source of information next to standard market indicators, not as a replacement for them.
 
 ## 16. Supporting Project Files
 
