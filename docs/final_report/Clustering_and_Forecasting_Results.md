@@ -11,6 +11,8 @@ The clustering analysis evaluated how relationships among S&P 500 stocks changed
 
 ## 1.2 Historical network structure
 
+*Note (checked December 4, 2026): the numbers below come from the run through October 14, 2026. The dashboard copy (`dashboard/snapshot/clusters_market_adjusted_20d.parquet`) was later refreshed and has one more snapshot, November 11, 2026, with 500 stocks and 20 communities. The medians are unchanged at three decimals (modularity 0.561, ARI 0.244, stability 0.377). The walk-forward forecasting numbers in Section 2.3 and 2.4 were recomputed from `dashboard/snapshot/walk_forward_predictions.csv` and match exactly.*
+
 The completed analysis produced 271 historical snapshots between April 27, 2005, and October 14, 2026, together with 103,182 stock–community membership records. The median network contained 374 stocks and seven communities. Median modularity was 0.5610, suggesting identifiable separation into groups under the selected network construction method. Median density was 0.0502, consistent with the sparse, strongest-link selection rule. The largest community contained a median 23.89% of stocks, so no single detected community typically dominated the network.
 
 | Clustering measure      | Median | Observed range |
