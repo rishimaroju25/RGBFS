@@ -175,8 +175,13 @@ def summarize_signal(name: str, flag: pd.Series, episodes: pd.DataFrame,
 def walk_forward_classifier(data: pd.DataFrame, features: list[str], target: str = "target",
                             eligible: str = "eligible", horizon: int = HORIZON,
                             first_test_year: int = 2010, alert_quantile: float = 0.90,
-                            C: float = 1.0) -> pd.DataFrame:
+                            C: float = 1.0, make_model=None) -> pd.DataFrame:
     """Logistic regression refitted at the start of every calendar year.
+
+    `make_model`, if given, is a function returning a fresh unfitted sklearn
+    classifier (for example a random forest); it replaces the default
+    scaled, class-balanced logistic regression. Everything else (purge gap,
+    yearly refit, training-quantile alert threshold) stays the same.
 
     Training uses only eligible rows whose target is fully known before the
     refit date: row t is used only if t + horizon trading days < refit date
@@ -198,7 +203,8 @@ def walk_forward_classifier(data: pd.DataFrame, features: list[str], target: str
         test = d.loc[origin][d.loc[origin, eligible].eq(1)].dropna(subset=features)
         if train[target].nunique() < 2 or test.empty:
             continue
-        model = make_pipeline(StandardScaler(), LogisticRegression(C=C, class_weight="balanced", max_iter=2000))
+        model = (make_model() if make_model is not None else
+                 make_pipeline(StandardScaler(), LogisticRegression(C=C, class_weight="balanced", max_iter=2000)))
         model.fit(train[features], train[target].astype(int))
         thr = float(np.quantile(model.predict_proba(train[features])[:, 1], alert_quantile))
         p = model.predict_proba(test[features])[:, 1]
