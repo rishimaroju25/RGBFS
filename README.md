@@ -3,7 +3,9 @@ DTSC-2302 Final Project: **Market Stress Early-Warning System**
 
 Can signals from market networks, financial text sentiment, anomaly detection, and time-series forecasting warn of U.S. equity market stress earlier than standard financial stress indexes do?
 
-Team: Rishi, Grace, Brandon, Fatima, Salah.
+Team: Brandon, Fatima, Grace, Rishi, Salah. The research question, stress label rule, signals, baselines and evaluation design were decided as a group.
+
+Final report: [`docs/final_report/RGBFS_Final_Report.pdf`](docs/final_report/RGBFS_Final_Report.pdf) (Section 10.4 lists each member's contributions).
 
 ## Setup (once)
 
